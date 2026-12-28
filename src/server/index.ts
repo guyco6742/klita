@@ -5,14 +5,14 @@ import { personalize } from './directory'
 import { CODE_ALPHABET, CODE_LENGTH, FAMILY, applies, normalizeCode } from '../shared/logic'
 import type { AppState, Employment, Member, Status } from '../shared/types'
 
-interface Env { DB: D1Database; INVITE_CODE: string }
+interface Env { DB: D1Database }
 interface Session { memberId: string; familyId: string; tokenHash: string }
 type App = { Bindings: Env; Variables: { session: Session } }
 type Ctx = Context<App>
 
 const COOKIE = '__Host-klita'
 const SESSION_SECONDS = 180 * 24 * 3600
-const MAX_FAILURES = 10
+const MAX_ATTEMPTS = 10
 const WINDOW_MS = 3600_000
 const MAX_MEMBERS = 8
 
@@ -40,14 +40,14 @@ async function body(c: Ctx): Promise<Record<string, unknown>> {
   return b && typeof b === 'object' && !Array.isArray(b) ? b as Record<string, unknown> : {}
 }
 
-const ipHash = (c: Ctx) => sha256(`${c.env.INVITE_CODE}|${c.req.header('cf-connecting-ip') ?? 'local'}`)
+const ipHash = (c: Ctx) => sha256(`klita|${c.req.header('cf-connecting-ip') ?? 'local'}`)
 
 async function blocked(c: Ctx, ip: string) {
   const row = await c.env.DB.prepare('SELECT COUNT(*) n FROM join_attempts WHERE ip_hash = ? AND attempted_at > ?')
     .bind(ip, Date.now() - WINDOW_MS).first<{ n: number }>()
-  return (row?.n ?? 0) >= MAX_FAILURES
+  return (row?.n ?? 0) >= MAX_ATTEMPTS
 }
-const recordFailure = (c: Ctx, ip: string) => c.env.DB.batch([
+const recordAttempt = (c: Ctx, ip: string) => c.env.DB.batch([
   c.env.DB.prepare('DELETE FROM join_attempts WHERE attempted_at < ?').bind(Date.now() - WINDOW_MS),
   c.env.DB.prepare('INSERT INTO join_attempts VALUES (?, ?)').bind(ip, Date.now()),
 ])
@@ -93,15 +93,13 @@ app.use('/api/*', async (c, next) => {
 
 app.post('/api/families', async c => {
   const b = await body(c)
-  const ip = await ipHash(c)
-  if (await blocked(c, ip)) return fail(c, 429, TOO_MANY)
-  if (!c.env.INVITE_CODE || text(b.invite, 60).toUpperCase() !== c.env.INVITE_CODE.toUpperCase()) {
-    await recordFailure(c, ip)
-    return fail(c, 403, 'קוד ההזמנה שגוי.')
-  }
   const name = text(b.familyName, 40)
   const memberName = text(b.memberName, 30)
   if (!name || !memberName) return fail(c, 400, 'צריך למלא שם משפחה ואת השם שלכם.')
+  // הפתיחה חופשית, לכן מגבילים קצב. נספר בנפרד מקודים שגויים.
+  const ip = `new:${await ipHash(c)}`
+  if (await blocked(c, ip)) return fail(c, 429, TOO_MANY)
+  await recordAttempt(c, ip)
   const familyId = crypto.randomUUID()
   const memberId = crypto.randomUUID()
   for (let i = 0; ; i++) {
@@ -125,7 +123,7 @@ app.post('/api/join', async c => {
   if (await blocked(c, ip)) return fail(c, 429, TOO_MANY)
   const family = await c.env.DB.prepare('SELECT id, name FROM families WHERE code = ?').bind(normalizeCode(text(b.code, 20))).first<{ id: string; name: string }>()
   if (!family) {
-    await recordFailure(c, ip)
+    await recordAttempt(c, ip)
     return fail(c, 404, 'הקוד לא נמצא. בדקו שכל 6 האותיות נכונות.')
   }
   const { results } = await c.env.DB.prepare('SELECT id, name FROM members WHERE family_id = ? ORDER BY created_at').bind(family.id).all<{ id: string; name: string }>()

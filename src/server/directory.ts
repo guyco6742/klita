@@ -8,7 +8,8 @@ const EXT_PREFIX = '04-676'
 export function personalize(dir: Directory): Pick<AppState, 'contacts' | 'tasks' | 'links'> {
   const contacts: Contact[] = ROLES.map(r => {
     const p = dir.contacts[r.id]
-    const phones = [p?.ext && EXT_PREFIX + p.ext, p?.phone].filter((x): x is string => !!x)
+    // האתר פתוח לכולם, לכן לא מציגים ניידים פרטיים
+    const phones = [p?.ext && EXT_PREFIX + p.ext, p?.phone].filter((x): x is string => !!x && !x.startsWith('05'))
     const missing = !r.name && !phones.length && !p?.email ? 'פרטי הקשר לא מופיעים בדף. אפשר לבקש במזכירות.' : undefined
     return { id: r.id, role: r.role, area: r.area, name: p?.name ?? r.name ?? r.role, phones, email: p?.email, missing }
   })

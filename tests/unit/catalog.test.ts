@@ -36,6 +36,12 @@ describe('קטלוג', () => {
     expect(out.tasks.find(t => t.key === 'model-mail')!.mail!.body).toContain('קשר1')
     expect(out.contacts[0].phones[0]).toBe('04-6769000')
   })
+  it('לא מציג ניידים פרטיים', () => {
+    const p = { name: 'א', short: 'א', phone: '050-0000000' }
+    const [a, b] = personalize({ contacts: { payroll: p, budgets: { ...p, ext: '9001' } }, links: {} }).contacts
+    expect(a.phones).toEqual([])
+    expect(b.phones).toEqual(['04-6769001'])
+  })
   it('עובד גם בלי אנשי קשר במסד', () => {
     const out = personalize({ contacts: {}, links: {} })
     expect(out.contacts[0].name).toBe(ROLES[0].role)

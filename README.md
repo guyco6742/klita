@@ -12,7 +12,6 @@ Cloudflare Worker (Hono), D1, React, Vite.
 
 ```
 npm ci
-cp .dev.vars.example .dev.vars
 npm run db:local
 npm run seed -- --example
 npm run dev
@@ -27,7 +26,6 @@ npm run dev
 3. לשים את `directory.json` בתיקיית `private`.
 4. `npm run deploy`
 5. `npm run seed -- --remote`
-6. `npx wrangler secret put INVITE_CODE`, ולהקליד קוד הזמנה ארוך שקשה לנחש. בלי הקוד אי אפשר לפתוח משפחות.
 
 הכתובת `klita.work-it.uk` מוגדרת ב-`wrangler.jsonc` ונוצרת בהעלאה.
 
@@ -39,3 +37,5 @@ npm run dev
 ## פרטיות
 
 לא נשמרים צילומי ת.ז., פרטי חשבון בנק או מידע רפואי. קוד המשפחה הוא סיסמה משותפת: מי שמחזיק בו נכנס. 10 קודים שגויים בשעה מאותה כתובת חוסמים אותה.
+
+פתיחת משפחה פתוחה לכל מי שמגיע לאתר, עד 10 בשעה מאותה כתובת. לכן ניידים פרטיים (05) לא נשלחים לדפדפן, גם אם הם במסד.
