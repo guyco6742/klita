@@ -18,6 +18,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // בלי אלה גרסה חדשה מחכה עד שכל הלשוניות נסגרות
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{html,js,css,svg,woff2}'],
         globIgnores: ['**/*cyrillic*', '**/*arabic*', '**/*latin-ext*'],
         navigateFallbackDenylist: [/^\/api\//],
