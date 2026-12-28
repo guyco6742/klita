@@ -1,0 +1,15 @@
+{
+  "name": "klita",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // להחליף במזהה שמתקבל מ: npx wrangler d1 create klita
+  "d1_databases": [
+    { "binding": "DB", "database_name": "klita", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "migrations" }
+  ],
+  "routes": [{ "pattern": "klita.work-it.uk", "custom_domain": true }]
+}

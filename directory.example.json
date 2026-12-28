@@ -1,0 +1,86 @@
+{
+  "contacts": {
+    "payroll": {
+      "name": "איש קשר 1",
+      "short": "קשר1",
+      "ext": "9000",
+      "email": "payroll@example.com"
+    },
+    "budgets": {
+      "name": "איש קשר 2",
+      "short": "קשר2",
+      "ext": "9001",
+      "email": "budgets@example.com"
+    },
+    "voting": {
+      "name": "איש קשר 3",
+      "short": "קשר3",
+      "ext": "9002",
+      "email": "voting@example.com"
+    },
+    "benefits": {
+      "name": "איש קשר 4",
+      "short": "קשר4",
+      "ext": "9003",
+      "email": "benefits@example.com"
+    },
+    "accounting": {
+      "name": "איש קשר 5",
+      "short": "קשר5",
+      "ext": "9004",
+      "email": "accounting@example.com"
+    },
+    "office": {
+      "name": "איש קשר 6",
+      "short": "קשר6",
+      "ext": "9005",
+      "email": "office@example.com"
+    },
+    "hr": {
+      "name": "איש קשר 7",
+      "short": "קשר7",
+      "ext": "9006",
+      "email": "hr@example.com"
+    },
+    "clinic": {
+      "name": "איש קשר 8",
+      "short": "קשר8",
+      "ext": "9007",
+      "email": "clinic@example.com"
+    },
+    "health": {
+      "name": "איש קשר 9",
+      "short": "קשר9",
+      "ext": "9008",
+      "email": "health@example.com"
+    },
+    "edu_subsidy": {
+      "name": "איש קשר 10",
+      "short": "קשר10"
+    },
+    "edu_social": {
+      "name": "איש קשר 11",
+      "short": "קשר11",
+      "ext": "9010",
+      "email": "edu_social@example.com"
+    },
+    "housing": {
+      "name": "איש קשר 12",
+      "short": "קשר12"
+    },
+    "pension": {
+      "name": "איש קשר 13",
+      "short": "קשר13"
+    }
+  },
+  "links": {
+    "model": {
+      "title": "חוברת המודל",
+      "url": "https://example.com/model"
+    },
+    "folder": {
+      "title": "נהלים ותקנונים",
+      "url": "https://example.com/folder"
+    }
+  }
+}
