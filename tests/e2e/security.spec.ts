@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { call, create, join, tick } from './helpers'
 import reset from './reset'
 
+test.beforeEach(() => reset())
+
 test('משפחה זרה מבודדת, ובלי חיבור אין גישה', async ({ browser, page }) => {
   await page.goto('/')
   expect((await call(page, 'GET', 'state')).status).toBe(401)
@@ -65,9 +67,18 @@ test('בקשת כתיבה מאתר אחר נדחית', async ({ request }) => {
 })
 
 test('10 קודים שגויים חוסמים גם קוד נכון', async ({ page }) => {
-  reset()
   const code = await create(page)
   for (let i = 0; i < 10; i++) expect((await call(page, 'POST', 'join', { code: 'ZZZZZZ' })).status).toBe(404)
   expect((await call(page, 'POST', 'join', { code })).status).toBe(429)
-  reset()
+})
+
+test('פתיחת משפחות מוגבלת ל-10 בשעה, וקודים שונים לכל משפחה', async ({ page }) => {
+  await page.goto('/')
+  const codes = new Set<string>()
+  for (let i = 0; i < 10; i++) {
+    expect((await call(page, 'POST', 'families', { familyName: 'א', memberName: 'ב' })).status).toBe(200)
+    codes.add((await call(page, 'GET', 'state')).data.family.code)
+  }
+  expect(codes.size).toBe(10)
+  expect((await call(page, 'POST', 'families', { familyName: 'א', memberName: 'ב' })).status).toBe(429)
 })

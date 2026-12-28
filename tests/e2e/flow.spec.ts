@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { answer, create, join, tick, wake } from './helpers'
+import reset from './reset'
+
+test.beforeEach(() => reset())
 
 test('שני בני זוג, סימון אישי ומשפחתי מסתנכרנים', async ({ browser }) => {
   const a = await (await browser.newContext()).newPage()

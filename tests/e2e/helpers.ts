@@ -13,7 +13,6 @@ export async function create(page: Page, name = 'נועם', job?: string, yes?: 
   await page.getByRole('button', { name: 'פתיחת משפחה חדשה' }).click()
   await page.getByLabel('שם המשפחה').fill('משפחת בדיקה')
   await page.getByLabel('השם שלך').fill(name)
-  await page.getByLabel('קוד הזמנה').fill('gazit-dev')
   await page.getByRole('button', { name: 'פתיחת המשפחה' }).click()
   const code = await page.getByTestId('family-code').innerText()
   expect(code).toMatch(/^[A-Z]{6}$/)

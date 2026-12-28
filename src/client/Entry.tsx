@@ -21,16 +21,15 @@ export function Welcome({ store }: { store: Store }) {
   const [code, setCode] = useState('')
   const [found, setFound] = useState<{ familyName: string; members: Pick<Member, 'id' | 'name'>[] } | null>(null)
   const [newName, setNewName] = useState('')
-  const [form, setForm] = useState({ familyName: '', memberName: '', invite: '' })
+  const [form, setForm] = useState({ familyName: '', memberName: '' })
   const { busy, error, run } = useSubmit()
 
   const find = run(async () => setFound(await api('POST', 'join', { code })))
   const enter = (who: { memberId?: string; newName?: string }) => run(async () => { await api('POST', 'join', { code, ...who }); await store.refresh() })
   const create = run(async () => { await api('POST', 'families', form); await store.refresh() })
-  const field = (key: keyof typeof form, label: string, hint?: string) => (
+  const field = (key: keyof typeof form, label: string) => (
     <label className="field">{label}
       <input value={form[key]} required maxLength={40} autoComplete="off" onChange={e => setForm({ ...form, [key]: e.target.value })} />
-      {hint && <small>{hint}</small>}
     </label>
   )
 
@@ -56,7 +55,7 @@ export function Welcome({ store }: { store: Store }) {
       <form className="panel" onSubmit={create}>
         {field('familyName', 'שם המשפחה')}
         {field('memberName', 'השם שלך')}
-        {field('invite', 'קוד הזמנה', 'הקוד שקיבלתם יחד עם הקישור לאפליקציה.')}
+        <p className="muted">אחרי הפתיחה תקבלו קוד אקראי בן 6 אותיות, לצירוף בן או בת המשפחה.</p>
         <button className="btn primary" disabled={busy}>פתיחת המשפחה</button>
       </form>
       {error && <Err text={error} />}
