@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+test-results/
+playwright-report/
+# פרטי קשר וקישורים פנימיים של הקיבוץ. הריפו ציבורי, לא להעלות!
+private/
